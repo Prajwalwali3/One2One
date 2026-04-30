@@ -1,0 +1,271 @@
+:root {
+  --brand-primary: #007ad2;
+  --brand-secondary: #00a7e0;
+  --brand-surface: #f4f9ff;
+  --brand-text: #1c1d1f;
+}
+
+* {
+  transition: all 220ms ease-in-out;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--brand-text);
+  background: radial-gradient(circle at top center, #f3fbff 0%, #e4f2ff 55%, #f8fbff 100%);
+  min-height: 100vh;
+}
+
+.bg-surface {
+  background: linear-gradient(160deg, #f7fbff 0%, #ecf7ff 100%);
+}
+
+.navbar.bg-brand {
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary)) !important;
+}
+
+.brand-logo {
+  height: 38px;
+  width: auto;
+  filter: brightness(1.1);
+}
+
+.card {
+  border-radius: 1rem;
+  border: 0;
+  box-shadow: 0 10px 30px rgba(3, 52, 121, 0.12);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 28px rgba(3, 52, 121, 0.18);
+}
+
+.btn-primary {
+  background: linear-gradient(120deg, var(--brand-primary), var(--brand-secondary));
+  border: none;
+  border-radius: 0.7rem;
+  box-shadow: 0 8px 20px rgba(0, 122, 210, 0.25);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background: linear-gradient(120deg, var(--brand-secondary), var(--brand-primary));
+  box-shadow: 0 12px 24px rgba(0, 122, 210, 0.35);
+}
+
+.table {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 8px 18px rgba(29, 85, 148, 0.12);
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+}
+
+.form-control {
+  border-radius: 0.6rem;
+  border: 1px solid rgba(0, 122, 210, 0.3);
+}
+
+.form-control:focus {
+  box-shadow: 0 0 0 0.25rem rgba(0, 170, 255, 0.18);
+  border-color: var(--brand-primary);
+}
+
+/* Fixed header and footer styles */
+header.fixed-top {
+  z-index: 1030;
+  height: 70px;
+}
+
+footer.fixed-bottom {
+  z-index: 1030;
+  background: #343a40 !important;
+  border-top: 1px solid #495057;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+
+footer.fixed-bottom small {
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+/* Left Sidebar Navigation Styles */
+.sidebar-nav {
+  position: fixed;
+  left: 0;
+  top: 70px;
+  width: 260px;
+  height: calc(100vh - 70px - 35px);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-right: 1px solid rgba(0, 122, 210, 0.15);
+  overflow-y: auto;
+  z-index: 1029;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+}
+
+.sidebar-menu {
+  padding: 1.5rem 0;
+}
+
+.sidebar-item {
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-toggle {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--brand-text);
+  font-weight: 500;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: all 220ms ease-in-out;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(0, 122, 210, 0.08);
+  color: var(--brand-primary);
+}
+
+.sidebar-toggle .menu-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle .menu-text {
+  flex: 1;
+  text-align: left;
+}
+
+.sidebar-toggle .menu-arrow {
+  font-size: 0.7rem;
+  transition: transform 220ms ease-in-out;
+}
+
+.sidebar-toggle[aria-expanded="true"] .menu-arrow {
+  transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+  background: rgba(0, 122, 210, 0.04);
+  padding: 0.5rem 0;
+  margin: 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  color: var(--brand-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 220ms ease-in-out;
+  margin: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.sidebar-link:hover {
+  background: rgba(0, 122, 210, 0.12);
+  color: var(--brand-primary);
+  text-decoration: none;
+  padding-left: 1.75rem;
+}
+
+.sidebar-link.active {
+  background: rgba(0, 122, 210, 0.15);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.submenu-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* Adjust main content when sidebar is visible */
+.main-content {
+  margin-left: 0;
+}
+
+.main-content.with-sidebar {
+  margin-left: 260px;
+}
+
+/* Responsive: Hide sidebar on small screens */
+@media (max-width: 768px) {
+  .sidebar-nav {
+    width: 240px;
+    transform: translateX(-100%);
+  }
+
+  .sidebar-nav.show {
+    transform: translateX(0);
+  }
+
+  .main-content.with-sidebar {
+    margin-left: 0;
+  }
+
+  .sidebar-toggle {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .sidebar-link {
+    padding: 0.65rem 1.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Scrollbar styling for sidebar */
+.sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: rgba(0, 122, 210, 0.05);
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(0, 122, 210, 0.3);
+  border-radius: 3px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 122, 210, 0.5);
+}
+
+/* Ensure content doesn't get hidden behind fixed elements */
+.container {
+  padding-top: 90px !important; /* Account for fixed header */
+  padding-bottom: 50px !important; /* Account for smaller fixed footer */
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .container {
+    padding-top: 100px !important;
+    padding-bottom: 55px !important;
+  }
+
+  header.fixed-top {
+    height: auto;
+  }
+}

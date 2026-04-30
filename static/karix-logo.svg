@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64" role="img" aria-label="Karix">
+  <defs>
+    <linearGradient id="karixGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d6efd"/>
+      <stop offset="100%" stop-color="#4da6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="64" rx="16" fill="url(#karixGradient)"/>
+  <text x="18" y="43" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#ffffff">KARIX</text>
+</svg>

@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-4">📊 {% if current_user.is_super_admin() %}Super Admin Dashboard{% else %}{{ current_user.team }} Team Dashboard{% endif %} – {% if show_all %}All Months{% else %}{{ month }}{% endif %}</h3>
+
+<form method="get" class="row gx-2 gy-2 align-items-end mb-4">
+  <div class="col-md-4">
+    <label class="form-label">Select Month</label>
+    <input type="month" name="month" class="form-control" value="{{ month }}" {% if show_all %}disabled{% endif %}>
+  </div>
+  <div class="col-md-3">
+    <div class="form-check mt-4 pt-1">
+      <input class="form-check-input" type="checkbox" name="all_months" id="allMonths" value="1" {% if show_all %}checked{% endif %} onchange="this.form.submit()">
+      <label class="form-check-label" for="allMonths">
+        Show all months
+      </label>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-outline-primary w-100">Refresh</button>
+  </div>
+</form>
+
+<!-- KPI Cards -->
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-bg-primary mb-3">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase">Total 1:1s</h6>
+        <p class="display-5">{{ total }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success mb-3">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase">Completed</h6>
+        <p class="display-5">{{ completed }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-warning mb-3">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase">Pending</h6>
+        <p class="display-5">{{ pending }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-info mb-3">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase">Quality %</h6>
+        <p class="display-5">{{ performance_score }}%</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card border-primary mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Avg User Rating</h6>
+        <p class="display-6">{% if avg_user_rating %}{{ avg_user_rating }} / 5{% else %}&ndash;{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-success mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Avg Admin Score</h6>
+        <p class="display-6">{% if avg_admin_rating %}{{ avg_admin_rating }} / 5{% else %}&ndash;{% endif %}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-dark mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Completion Ratio</h6>
+        <p class="display-6">{% if total > 0 %}{{ ((completed / total) * 100)|int }}%{% else %}0%{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if current_user.is_super_admin() %}
+<div class="card mb-4">
+  <div class="card-header bg-dark text-white">
+    <ul class="nav nav-tabs card-header-tabs">
+      <li class="nav-item">
+        <a class="nav-link {% if view != 'users' %}active{% endif %}" href="{{ url_for('admin_dashboard', view='admins', month=month, all_months='1' if show_all else None) }}">Admins</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if view == 'users' %}active{% endif %}" href="{{ url_for('admin_dashboard', view='users', month=month, all_months='1' if show_all else None) }}">Users</a>
+      </li>
+    </ul>
+  </div>
+  <div class="card-body">
+    {% if view != 'users' %}
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Admin</th>
+            <th class="text-center">Total 1:1s</th>
+            <th class="text-center">Completed</th>
+            <th class="text-center">Pending</th>
+            <th class="text-center">Avg Rating</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in admin_stats %}
+          <tr>
+            <td><strong>{{ stat.user.name }}</strong> <small class="text-muted">({{ stat.user.team }})</small></td>
+            <td class="text-center">{{ stat.total_assigned }}</td>
+            <td class="text-center"><span class="badge bg-success">{{ stat.completed }}</span></td>
+            <td class="text-center"><span class="badge bg-warning text-dark">{{ stat.pending }}</span></td>
+            <td class="text-center">
+              {% if stat.avg_rating %}
+              <span class="badge bg-info">{{ stat.avg_rating }} ⭐</span>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <a href="{{ url_for('admin_dashboard', view='users', selected_admin_id=stat.user.id, month=month, all_months='1' if show_all else None) }}" class="btn btn-sm btn-outline-primary">View Users</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="mb-3">
+      {% if selected_admin %}
+      <h5 class="mb-2">Users created by {{ selected_admin.name }}</h5>
+      <a href="{{ url_for('admin_dashboard', view='users', month=month, all_months='1' if show_all else None) }}" class="btn btn-sm btn-outline-secondary mb-3">Show All Users</a>
+      {% else %}
+      <h5 class="mb-2">All Users</h5>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>User</th>
+            <th class="text-center">Total 1:1s</th>
+            <th class="text-center">Completed</th>
+            <th class="text-center">Pending</th>
+            <th class="text-center">Avg Rating</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in user_stats %}
+          <tr>
+            <td><strong>{{ stat.user.name }}</strong> <small class="text-muted">({{ stat.user.team }})</small></td>
+            <td class="text-center">{{ stat.total_assigned }}</td>
+            <td class="text-center"><span class="badge bg-success">{{ stat.completed }}</span></td>
+            <td class="text-center"><span class="badge bg-warning text-dark">{{ stat.pending }}</span></td>
+            <td class="text-center">
+              {% if stat.avg_rating %}
+              <span class="badge bg-info">{{ stat.avg_rating }} ⭐</span>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <a href="{{ url_for('admin_member_detail', user_id=stat.user.id) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card mb-4">
+  <div class="card-header bg-dark text-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <h6 class="mb-0">👥 Member Performance Overview</h6>
+      <input type="text" id="searchMembers" class="form-control form-control-sm" placeholder="🔍 Search by name..." style="width: 250px;">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0" id="membersTable">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th class="text-center">Total Assigned</th>
+          <th class="text-center">Completed</th>
+          <th class="text-center">Pending</th>
+          <th class="text-center">Avg Rating</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in user_stats %}
+        <tr data-member-name="{{ stat.user.name.lower() }}">
+          <td><strong>{{ stat.user.name }}</strong></td>
+          <td class="text-center">{{ stat.total_assigned }}</td>
+          <td class="text-center"><span class="badge bg-success">{{ stat.completed }}</span></td>
+          <td class="text-center"><span class="badge bg-warning text-dark">{{ stat.pending }}</span></td>
+          <td class="text-center">
+            {% if stat.avg_rating %}
+            <span class="badge bg-info">{{ stat.avg_rating }} ⭐</span>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{{ url_for('admin_member_detail', user_id=stat.user.id) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+  document.getElementById('searchMembers').addEventListener('keyup', function() {
+    const searchValue = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#membersTable tbody tr');
+    rows.forEach(row => {
+      const memberName = row.getAttribute('data-member-name');
+      row.style.display = memberName.includes(searchValue) ? '' : 'none';
+    });
+  });
+</script>
+{% endif %}
+
+<!-- Monthly 1:1 Tracking -->
+<div class="card">
+  <div class="card-header bg-dark text-white">
+    <h6 class="mb-0">📅 1:1 Status Tracker – {{ month }}</h6>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Member</th>
+          <th>Status</th>
+          <th>Rating</th>
+          <th>Tasks/Points</th>
+          <th>What They Did</th>
+          <th>Challenges Faced</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if one2ones|length == 0 %}
+        <tr>
+          <td colspan="5" class="text-center text-muted">No 1:1s assigned for this month</td>
+        </tr>
+        {% else %}
+          {% for t in one2ones %}
+          <tr>
+            <td><strong>{{ t.user.name }}</strong></td>
+            <td>
+              {% if t.status|upper == "DONE" %}
+              <span class="badge bg-success">✓ Completed</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">⏳ Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.rating %}
+              <span class="badge bg-info">{{ t.rating }} ⭐</span>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.task_points %}
+                <ul class="mb-0">
+                  {% for point in t.task_points.split(',') %}
+                    <li><small>{{ point }}</small></li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.completion_comment %}
+              <small title="{{ t.completion_comment }}">{{ t.completion_comment[:40] }}...</small>
+              {% else %}
+              <small class="text-muted">—</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.difficulties_comment %}
+              <small title="{{ t.difficulties_comment }}">{{ t.difficulties_comment[:40] }}...</small>
+              {% else %}
+              <small class="text-muted">—</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// Auto-resize textarea based on content
+function autoResizeTextarea(textarea) {
+  textarea.style.height = 'auto';
+  textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px'; // Max height of 150px
+}
+
+// Attach resize listener to all textareas on page load
+document.querySelectorAll('.auto-resize-textarea').forEach(textarea => {
+  textarea.addEventListener('input', function() {
+    autoResizeTextarea(this);
+  });
+  // Initial resize in case there's pre-filled content
+  autoResizeTextarea(textarea);
+});
+</script>
+
+<!-- 1:1 History Section -->
+<div class="card mt-5">
+  <div class="card-header bg-secondary text-white">
+    <h6 class="mb-0">📜 1:1 History – Completed Sessions</h6>
+  </div>
+  <div class="card-body">
+    {% if history_by_month|length == 0 %}
+      <p class="text-muted text-center mb-0">No completed 1:1 sessions yet</p>
+    {% else %}
+      <div class="accordion" id="historyAccordion">
+        {% for month_key, tasks_in_month in history_by_month|dictsort(reverse=True) %}
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#history_{{ loop.index }}" aria-expanded="false">
+              📅 {{ month_key }} <span class="badge bg-info ms-2">{{ tasks_in_month|length }} session{{ 's' if tasks_in_month|length != 1 else '' }}</span>
+            </button>
+          </h2>
+          <div id="history_{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#historyAccordion">
+            <div class="accordion-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 15%;">Date</th>
+                      <th style="width: 15%;">Member</th>
+                      <th style="width: 10%;">Rating</th>
+                      <th style="width: 10%;">Admin Feedback</th>
+                      <th style="width: 20%;">What They Did</th>
+                      <th style="width: 20%;">Challenges</th>
+                      <th style="width: 10%;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for t in tasks_in_month|sort(attribute='due_date', reverse=True) %}
+                    <tr>
+                      <td><small><strong>{{ t.due_date.strftime('%d %b %Y') }}</strong></small></td>
+                      <td><strong>{{ t.user.name }}</strong></td>
+                      <td>
+                        {% if t.rating %}
+                        <span class="badge bg-info">{{ t.rating }} ⭐</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if t.admin_rating %}
+                        <span class="badge bg-success">{{ t.admin_rating }}/5</span>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if t.completion_comment %}
+                        <small title="{{ t.completion_comment }}">{{ t.completion_comment[:45] }}{% if t.completion_comment|length > 45 %}...{% endif %}</small>
+                        {% else %}
+                        <small class="text-muted">—</small>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if t.difficulties_comment %}
+                        <small title="{{ t.difficulties_comment }}">{{ t.difficulties_comment[:45] }}{% if t.difficulties_comment|length > 45 %}...{% endif %}</small>
+                        {% else %}
+                        <small class="text-muted">—</small>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <a href="{{ url_for('admin_member_detail', user_id=t.user_id) }}" class="btn btn-sm btn-outline-info">View</a>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

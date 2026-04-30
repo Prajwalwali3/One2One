@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-4">✏️ Assign Monthly 1:1</h3>
+
+<div class="row">
+  <div class="col-lg-8 mx-auto">
+    <div class="card">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">📋 Create New 1:1 Assignment</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('admin_assign_one2one') }}" id="assign-form" class="row g-3" onsubmit="validateAssignForm(event)">
+          <div class="col-md-6">
+            <label class="form-label">Select Member</label>
+            <select name="user_id" class="form-select" required>
+              <option value="">-- Choose a member --</option>
+              {% for u in users %}
+              <option value="{{ u.id }}">{{ u.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Select Month</label>
+            <input type="month" name="month" class="form-control" value="{{ month }}" required>
+          </div>
+          
+          <div class="col-12">
+            <label class="form-label fw-5">Task/Points</label>
+            <div id="points-container">
+              <div class="input-group mb-2 align-items-start">
+                <textarea name="task_points" class="form-control auto-resize-textarea" placeholder="Enter task/point description" style="min-height: 40px; resize: none;"></textarea>
+                <input type="number" name="task_quantity" class="form-control" style="max-width: 80px;" min="0" placeholder="Qty">
+                <button type="button" class="btn btn-outline-secondary" onclick="removePoint(this)">−</button>
+              </div>
+              <div class="input-group mb-2 align-items-start">
+                <textarea name="task_points" class="form-control auto-resize-textarea" placeholder="Enter task/point description" style="min-height: 40px; resize: none;"></textarea>
+                <input type="number" name="task_quantity" class="form-control" style="max-width: 80px;" min="0" placeholder="Qty">
+                <button type="button" class="btn btn-outline-secondary" onclick="removePoint(this)">−</button>
+              </div>
+              <div class="input-group mb-2 align-items-start">
+                <textarea name="task_points" class="form-control auto-resize-textarea" placeholder="Enter task/point description" style="min-height: 40px; resize: none;"></textarea>
+                <input type="number" name="task_quantity" class="form-control" style="max-width: 80px;" min="0" placeholder="Qty">
+                <button type="button" class="btn btn-outline-secondary" onclick="removePoint(this)">−</button>
+              </div>
+            </div>
+            <div id="points-error" class="text-danger small mb-2" style="display: none;">
+              ⚠️ Please provide at least one task/point to assign.
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addPoint()">+ Add More Points</button>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-success w-100">✓ Assign 1:1</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function autoResizeTextarea(textarea) {
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
+  }
+
+  document.querySelectorAll('.auto-resize-textarea').forEach(textarea => {
+    textarea.addEventListener('input', function() {
+      autoResizeTextarea(this);
+    });
+    autoResizeTextarea(textarea);
+  });
+
+  function addPoint() {
+    const container = document.getElementById('points-container');
+    const newRow = document.createElement('div');
+    newRow.className = 'input-group mb-2 align-items-start';
+    newRow.innerHTML = `
+      <textarea name="task_points" class="form-control auto-resize-textarea" placeholder="Enter task/point description" style="min-height: 40px; resize: none;"></textarea>
+      <input type="number" name="task_quantity" class="form-control" style="max-width: 80px;" min="0" placeholder="Qty">
+      <button type="button" class="btn btn-outline-secondary" onclick="removePoint(this)">−</button>
+    `;
+    container.appendChild(newRow);
+    
+    const newTextarea = newRow.querySelector('.auto-resize-textarea');
+    newTextarea.addEventListener('input', function() {
+      autoResizeTextarea(this);
+    });
+  }
+
+  function removePoint(btn) {
+    const container = document.getElementById('points-container');
+    const rows = container.querySelectorAll('.input-group');
+    if (rows.length > 3) {
+      btn.closest('.input-group').remove();
+    } else {
+      alert('You must have at least 3 point fields.');
+    }
+  }
+
+  function validateAssignForm(event) {
+    const taskPoints = document.querySelectorAll('textarea[name="task_points"]');
+    const hasContent = Array.from(taskPoints).some(tp => tp.value.trim() !== '');
+    
+    if (!hasContent) {
+      event.preventDefault();
+      document.getElementById('points-error').style.display = 'block';
+      document.getElementById('points-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    
+    document.getElementById('points-error').style.display = 'none';
+    return true;
+  }
+</script>
+{% endblock %}
